@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: auth_service_postgres
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DATABASE}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    restart: always
+
+  redis:
+    image: redis:latest
+    container_name: auth_service_redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", 'P@ssword123']
+    volumes:
+      - redisdata:/data
+    mem_limit: 256m #256 mb
+    cpus: 0.25 #cpu 25% от 1 ядра
+    restart: always
+
+volumes:
+  pgdata:
+  redisdata:
