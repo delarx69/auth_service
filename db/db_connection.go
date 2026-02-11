@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"auth_service/config"
-	
+
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/redis/go-redis/v9"
 )
@@ -30,10 +30,6 @@ func InitPostgres(cfg config.Config) (*PostgresRepo, error) {
 	if port == 0 {
 		port = 5432 // дефолтный порт
 	}
-	fmt.Println(cfg.PostgresPassword)
-	fmt.Println(cfg.PostgresUser)
-	fmt.Println(cfg.PostgresDB, "\n\n\n")
-	fmt.Println("=============================")
 	dsn := fmt.Sprintf(
 		"postgres://%s:%s@%s:%d/%s?sslmode=disable",
 		cfg.PostgresUser,
@@ -42,7 +38,6 @@ func InitPostgres(cfg config.Config) (*PostgresRepo, error) {
 		port,
 		cfg.PostgresDB,
 	)
-	fmt.Println(dsn)
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open db %w", err)
@@ -58,7 +53,6 @@ func InitPostgres(cfg config.Config) (*PostgresRepo, error) {
 	if err := db.PingContext(ctx); err != nil {
 		return nil, fmt.Errorf("failed to ping db %w", err)
 	}
-	log.Println("connected to postgres\n\n\n\n")
 
 	return &PostgresRepo{db}, nil
 }
@@ -76,6 +70,5 @@ func InitRedis(cfg config.Config) *RedisRepo {
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		log.Fatalf("Ошибка подключения к Redis: %v", err)
 	}
-	log.Println("Подключение к Redis успешно")
 	return &RedisRepo{rdb}
 }

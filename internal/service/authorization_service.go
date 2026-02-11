@@ -5,19 +5,25 @@ import (
 	"auth_service/internal/dto"
 	"context"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"log"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func (h *UserService) Auth(ctx context.Context, user *dto.LoginInPut) (*dto.Tokens, error) {
 	cfg := config.Load()
-	_, err := h.userRepo.LoginUser(ctx, user)
+	hashedPassword, err := h.userRepo.FindByLogin(ctx, user.Login)
 	if err != nil {
 		return &dto.Tokens{}, err
+	}
+
+	err = bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(user.Password))
+	if err != nil {
+		return &dto.Tokens{}, errors.New("invalid password")
 	}
 
 	access, err := GenerateJWT(user.Login, cfg.SecretKey)
@@ -34,9 +40,6 @@ func (h *UserService) Auth(ctx context.Context, user *dto.LoginInPut) (*dto.Toke
 		return &dto.Tokens{}, err
 	}
 
-	//if err != nil {
-	//	panic(err)
-	//}
 	var tokens dto.Tokens
 	tokens.Access = access
 	tokens.Refresh = refresh
@@ -59,10 +62,8 @@ func GenerateJWT(login string, secretKey string) (string, error) {
 }
 
 func (h *UserService) Refresh(ctx context.Context, refreshToken *string) (*dto.Tokens, error) {
-
 	val, err := h.redisRepo.Get(ctx, refreshToken)
 	if err != nil {
-		fmt.Println("OOOOOOOOOOOOOOOOOOOOOOOOOOO \n", err)
 		return nil, err
 	}
 

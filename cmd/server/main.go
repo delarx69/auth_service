@@ -8,9 +8,6 @@ import (
 	"auth_service/internal/handler"
 	"auth_service/internal/service"
 
-	//"database/sql"
-
-	//"context"
 	"fmt"
 
 	"github.com/gin-contrib/cors"
@@ -22,12 +19,10 @@ func main() {
 	cfg := config.Load()
 
 	redisClient := db.InitRedis(cfg)
-	fmt.Printf("Type %T", redisClient)
 	postgresClient, err := db.InitPostgres(cfg)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Type %T", postgresClient)
 	pgUser := postgres.NewUserRepo(postgresClient)
 	redisUser := redis.NewRedisRepository(redisClient)
 	serviceUser := service.NewUserService(pgUser, redisUser)
