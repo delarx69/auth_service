@@ -25,12 +25,14 @@ func (s *UserService) RegisterUser(ctx context.Context, user *dto.RegisterUserIn
 	}
 
 	entity := &model.UserEntity{
-		Username:  user.Login,
-		Password:  string(hashed),
-		Email:     user.Email,
-		Age:       user.Age,
-		FirstName: user.FirstName,
-		LastName:  user.LastName,
+		Login:      user.Login,
+		Password:   string(hashed),
+		Email:      user.Email,
+		Username:   user.Username,
+		Age:        user.Age,
+		FirstName:  user.FirstName,
+		SecondName: user.SecondName,
+		LastName:   user.LastName,
 	}
 	return s.userRepo.CreateUserTx(ctx, entity)
 }
